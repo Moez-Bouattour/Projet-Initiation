@@ -1,0 +1,80 @@
+<odoo>
+    <template id="report_payroll_journal">
+        <t t-foreach="docs" t-as="journal">
+            <t t-call="l10n_tunisia_payroll.external_layout_standard_custom">
+                      <t t-set="company" t-value="journal.company_id"/>
+                      <t t-set="currency" t-value="journal.company_id.currency_id"/>
+                <main>
+                    <div class="text-center" style="margin-bottom: 25px;">
+                        <h2>Journal de Paie - <t t-esc="journal.month_name"/> / <t t-esc="journal.year"/></h2>
+                        <t t-set="type" t-value="{
+                            'monthly': 'Salaire mensuel',
+                            'hourly': 'Salaire horaire',
+                            'all': 'Tous les types'
+                        }.get(journal.salary_type)"/>
+                        <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Numéro :</span> <t t-esc="journal.number"/></p>
+                        <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Type de salaire :</span> <t t-esc="type"/></p>
+                    </div>
+
+                    <table class="table table-sm mt32">
+                        <thead>
+                            <tr style="background-color: #f0f0f0;">
+                                <th>Libellé</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Salaire Base</td>
+                                <td class="text-end">
+                                    <span t-esc="journal.total_base" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Salaire Brut</td>
+                                <td class="text-end">
+                                    <span t-esc="journal.total_brut" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>CNSS</td>
+                                <td class="text-end">
+                                    <span t-esc="journal.total_cnss" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>IRPP</td>
+                                <td class="text-end">
+                                    <span t-esc="journal.total_irpp" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Salaire imposable</td>
+                                <td class="text-end">
+                                    <span t-esc="journal.total_impos" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>CONSS</td>
+                                <td class="text-end">
+                                    <span t-esc="journal.total_conss" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Salaire Net</td>
+                                <td class="text-end">
+                                    <span t-esc="journal.total_net" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div style="margin-top: 40px;">
+                        <strong>Signature autorisée</strong>
+                    </div>
+                </main>
+            </t>
+        </t>
+    </template>
+
+</odoo>

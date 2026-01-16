@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="report_payslip">
+
+  <t t-call="l10n_tunisia_payroll.external_layout_standard_custom">
+      <t t-set="doc" t-value="docs and docs[0]"/>
+      <t t-set="company" t-value="doc.company_id"/>
+      <t t-set="currency" t-value="doc.company_id.currency_id"/>
+
+    <main>
+    <t t-foreach="docs" t-as="o">
+      <t t-set="doc" t-value="o"/>
+
+      <div class="text-center" style="margin-bottom: 25px;">
+        <h2>Feuille de paie</h2>
+        <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Numéro :</span> <t t-esc="o.number"/></p>
+        <t t-set="salary_type_fr" t-value="{
+            'monthly': 'Permanent',
+            'hourly': 'Temporaire',
+        }.get(o.contract_id.salary_type)"/>
+        <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Contrat :</span> <t t-esc="salary_type_fr"/></p>
+        <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Période :</span> <t t-esc="o.date_from"/> - <t t-esc="o.date_to"/></p>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Employé :</span> <t t-esc="o.employee_id.name"/></p>
+        <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Adresse :</span>
+          <t t-if="o.employee_id.address_home_id">
+            <t t-esc="o.employee_id.address_home_id.street or ''"/>,
+            <t t-esc="o.employee_id.address_home_id.city or ''"/>
+          </t>
+          <t t-if="not o.employee_id.address_home_id">-</t>
+        </p>
+        <t t-set="marital_fr" t-value="{
+            'single': 'Célibataire',
+            'married': 'Marié(e)',
+            'cohabitant': 'Concubin(e)',
+            'widower': 'Veuf/Veuve',
+            'divorced': 'Divorcé(e)',
+            False: '-'
+        }.get(o.employee_id.marital)"/>
+        <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Situation familiale :</span> <t t-esc="marital_fr"/></p>
+        <t t-if="o.employee_id.children">
+          <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Enfants à charge :</span> <t t-esc="o.employee_id.children"/></p>
+        </t>
+        <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Poste :</span> <t t-esc="o.employee_id.job_id.name"/></p>
+        <t t-if="o.worked_days_line_ids.filtered(lambda l: l.code == 'WORK100')">
+          <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Nombre total de jours de travail :</span>
+            <t t-esc="sum(line.number_of_days for line in o.worked_days_line_ids)"/> jours
+          </p>
+        </t>
+        <t t-if="o.worked_days_line_ids.filtered(lambda l: l.code == 'HOURS')">
+          <p><span style="font-family: 'Arial', sans-serif; font-weight: 700;">Nombre total d'heure de travail :</span>
+            <t t-esc="sum(line.number_of_hours for line in o.worked_days_line_ids)"/> heures
+          </p>
+        </t>
+      </div>
+
+
+      <table class="table table-sm" style="width: 100%; font-size: 12px;">
+        <thead>
+          <tr style="background-color: #f0f0f0;">
+            <th>CODE</th>
+            <th>RUBRIQUES</th>
+            <th>DESCRIPTION</th>
+            <th>BASE</th>
+            <th>TAUX</th>
+            <th>RETENUE</th>
+            <th>CHARGES PATRONALES</th>
+            <th>À PAYER</th>
+          </tr>
+        </thead>
+        <tbody>
+          <t t-foreach="o.line_ids.filtered(lambda line: line.appears_on_payslip)" t-as="line">
+            <tr t-if="line.amount != 0"  t-attf-style="#{ 'background-color: #f0f0f0;' if line.category_id.code == 'NET' else '' }">
+              <td><t t-esc="line.code"/></td>
+              <td><span t-field="line.name"/></td>
+              <td><t t-esc="line.notes or ''"/></td>
+              <td>
+                <t t-if="line.category_id.code in ['SALC','IRPP','RETENUES', 'COMP', 'INDM', 'BASE','ADV_NATURE','C_IMP','BRUT']">
+                  <t t-esc="'{:.3f} DT'.format(line.amount) or ''"/>
+                </t>
+              </td>
+              <td>
+                <t t-if="line.category_id.code in ['SALC','IRPP','RETENUES', 'COMP', 'INDM', 'BASE','ADV_NATURE','C_IMP','BRUT']">
+                  <t t-esc="'%.2f' % line.rate"/>
+                </t>
+              </td>
+              <td>
+                <t t-if="line.category_id.code in ['SALC','IRPP','RETENUES'] or (line.category_id.code == 'ADV_NATURE' and o.retenir_avantages)">
+                  <t t-esc="line.total and '{:.3f} DT'.format(line.total) or ''"/>
+                </t>
+              </td>
+              <td>
+                <t t-if="line.category_id.code in ['COMP']">
+                  <t t-esc="line.total and '{:.3f} DT'.format(line.total) or ''"/>
+                </t>
+              </td>
+              <td >
+                 <t t-if="line.category_id.code in ['BASE','INDM','NET'] or (line.category_id.code == 'ADV_NATURE' and not o.retenir_avantages)" >
+                  <t t-esc="line.total and '{:.3f} DT'.format(line.total) or ''"/>
+                </t>
+
+              </td>
+            </tr>
+          </t>
+        </tbody>
+      </table>
+
+      <!-- Tableau des avantages en nature -->
+      <t t-if="o.advantages_nature_ids and o.contract_id.view_advantages_nature">
+        <h4 style="margin-top: 30px;">Avantages en nature</h4>
+        <table class="table table-sm" style="width: 100%; font-size: 12px;">
+          <thead>
+            <tr style="background-color: #f0f0f0;">
+              <th>Nom</th>
+              <th>Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            <t t-foreach="o.advantages_nature_ids" t-as="adv">
+              <tr t-if="adv.amount != 0" >
+                <td><t t-esc="adv.name"/></td>
+                <td style="text-align: right;"><t t-esc="'{:,.3f}'.format(adv.amount)"/> DT</td>
+              </tr>
+            </t>
+          </tbody>
+        </table>
+      </t>
+
+      <div style="margin-top: 40px;">
+        <strong>Signature autorisée</strong>
+      </div>
+    </t>
+    </main>
+  </t>
+</template>
+
+</odoo>

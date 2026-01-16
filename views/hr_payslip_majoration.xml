@@ -1,0 +1,40 @@
+<odoo>
+
+    <record id="view_maj_payslip_wizard_form" model="ir.ui.view">
+        <field name="name">hr.maj.payslip.form</field>
+        <field name="model">hr.maj.payslip</field>
+        <field name="arch" type="xml">
+            <form string="Paramétrage Majoration">
+                        <group name="amount_percentage_hours_night" >
+                            <label for="amount_percentage_hours_night"/>
+                            <div class="o_row">
+                                <field name="amount_percentage_hours_night" class="oe_inline o_hr_narrow_field" />
+                                <div class="mb-3">%</div>
+                            </div>
+                        </group>
+                        <group name="amount_percentage_hours_night" >
+                            <label for="amount_percentage_hours_overtime"/>
+                            <div class="o_row">
+                                <field name="amount_percentage_hours_overtime" class="oe_inline o_hr_narrow_field" />
+                                <div class="mb-3">%</div>
+                            </div>
+                        </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_payslip_majoration_action" model="ir.actions.act_window">
+        <field name="name">Paramétrage du Taux de Majoration</field>
+        <field name="res_model">hr.maj.payslip</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="hr_maj_payslip_unique_record"/>
+    </record>
+
+
+    <menuitem
+        id="hr_payslip_majoration_menu"
+        action="hr_payslip_majoration_action"
+        parent="payroll_menu_configuration"
+        sequence="7"
+    />
+</odoo>

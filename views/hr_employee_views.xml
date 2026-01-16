@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Employee View -->
+    <record id="hr_employee_view_form" model="ir.ui.view">
+        <field name="name">hr.employee.view.form.payroll</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="%(hr_payslip_action_employee)d"
+                    class="oe_stat_button"
+                    icon="fa-money"
+                    type="action"
+                    groups="l10n_tunisia_payroll.group_payroll_user"
+                >
+                    <field name="payslip_count" widget="statinfo" string="Payslips" />
+                </button>
+            </xpath>
+             <xpath expr="//field[@name='identification_id']" position="attributes">
+                <attribute name="string">CIN</attribute>
+            </xpath>
+            <xpath expr="//field[@name='mobile_phone']" position="before">
+                <field name="code" required="1"/>
+            </xpath>
+            <xpath expr="//field[@name='identification_id']" position="after">
+                <field name="matricule_cnss"/>
+                <field name="num_chezemployeur"/>
+            </xpath>
+            <xpath expr="//button[@name='139']" position="before">
+                <button name="action_save"
+                        string="Enregistrer"
+                        type="object"
+                        class="oe_highlight"
+                        attrs="{'invisible': [('active', '=', False)]}"/>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_hr_employee_tree_inherit" model="ir.ui.view">
+        <field name="name">hr.employee.tree.import.button</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="attributes">
+                <attribute name="js_class">employeeListController</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_kanban_inherit" model="ir.ui.view">
+        <field name="name">hr.employee.kanban.import.button</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.hr_kanban_view_employees"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="js_class">hr.employee.kanban.buttons</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_hr_employee_custom" model="ir.actions.act_window">
+        <field name="name">Employés</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+
+    <menuitem
+        id="hr_menu_employee_custom"
+        name="Employés"
+        parent="hr.menu_hr_root"
+        action="action_hr_employee_custom"
+        sequence="1"
+    />
+
+</odoo>

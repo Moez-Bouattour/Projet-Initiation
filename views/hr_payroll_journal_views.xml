@@ -1,0 +1,109 @@
+<odoo>
+
+    <record id="hr_payroll_journal_view_tree" model="ir.ui.view">
+        <field name="name">hr.payroll.journal.tree</field>
+        <field name="model">hr.payroll.journal</field>
+        <field name="arch" type="xml">
+            <tree
+                string="Journal de Paie"
+            >
+                <field name="number" />
+                <field name="month" />
+                <field name="year" />
+                <field name="salary_type"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_payroll_journal_report_form" model="ir.ui.view">
+        <field name="name">hr.payroll.journal.form</field>
+        <field name="model">hr.payroll.journal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button attrs="{'invisible': [('state', '=', 'done')]}" name="action_generate_lines" type="object" string="Générer Journal de Paie" class="btn-primary"/>
+                    <button attrs="{'invisible': ['|', ('state', '=', 'done'), ('line_ids', '=', [])]}" name="action_set_to_done" type="object" string="Confirmer" class="btn-secondary"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="month" required="1" attrs="{'readonly': [('state', '=', 'done')]}"/>
+                        <field name="year" required="1" attrs="{'readonly': [('state', '=', 'done')]}"/>
+                        <field name="salary_type" required="1" attrs="{'readonly': [('state', '=', 'done')]}"/>
+                        <field name="state" invisible="1"/>
+                        <field name="number" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Détails de calcul du journal de Paie">
+                            <field name="line_ids" footer="1" attrs="{'readonly': [('state', '=', 'done')]}">
+                                <tree editable="bottom">
+                                    <field name="employee_id"/>
+                                    <field name="base_salary" sum="Total Base"/>
+                                    <field name="brut_salary" sum="Total Brut"/>
+                                    <field name="cnss" sum="Total CNSS"/>
+                                    <field name="irpp" sum="Total IRPP"/>
+                                    <field name="impos_salary" sum="Total Imposable"/>
+                                    <field name="conss" sum="Total Cotisation"/>
+                                    <field name="net_salary" sum="Total Net"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="hr_payroll_journal_view_search" model="ir.ui.view">
+        <field name="name">hr.payroll.journal.select</field>
+        <field name="model">hr.payroll.journal</field>
+        <field name="arch" type="xml">
+            <search string="Search Payroll Journal">
+                <field
+                    name="month"
+                />
+                <field name="year" />
+                <filter
+                    string="Brouillon"
+                    name="draft"
+                    domain="[('state','=','draft')]"
+                />
+                <filter
+                    string="Fait"
+                    name="done"
+                    domain="[('state','=','done')]"
+                    help="Done Slip"
+                />
+                <group expand="0" string="Group By">
+                    <filter
+                        string="Année"
+                        name="year"
+                        context="{'group_by':'year'}"
+                    />
+                    <filter
+                        string="Statut"
+                        name="state"
+                        context="{'group_by':'state'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="hr_action_payroll_journal_report" model="ir.actions.act_window">
+        <field name="name">Journal de Paie</field>
+        <field name="res_model">hr.payroll.journal</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="hr_payroll_journal_menu"
+        action="hr_action_payroll_journal_report"
+        parent="payroll_menu_root"
+        sequence="60"
+        groups="l10n_tunisia_payroll.group_payroll_manager"
+    />
+
+</odoo>

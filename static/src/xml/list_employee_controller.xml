@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="l10n_tunisia_payroll.ListView.Buttons" t-inherit="web.ListView.Buttons" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_list_buttons')]" position="inside">
+            <t t-if="props.resModel === 'hr.employee'">
+                <button class="btn btn-secondary" t-on-click="onImportEmployees">
+                    Importer Employés
+                </button>
+            </t>
+
+            <t t-if="props.resModel === 'hr.contract.history'">
+                <button class="btn btn-secondary" t-on-click="onImportContracts">
+                    Importer Contrats
+                </button>
+            </t>
+        </xpath>
+
+        <xpath expr="//t[@t-elif='activeActions.create']" position="after">
+            <t t-if="props.resModel === 'hr.contract.history'">
+                <button class="btn btn-primary" t-on-click="onCreateContracts">
+                    Nouveau
+                </button>
+            </t>
+        </xpath>
+    </t>
+</templates>
